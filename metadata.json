@@ -1,0 +1,5 @@
+{
+  "name": "WiLex",
+  "description": "SaaS de gestion de dossiers juridiques avec capture vocale et automatisation des comptes-rendus pour cabinets d'avocats.",
+  "requestFramePermissions": ["microphone"]
+}

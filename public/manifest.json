@@ -1,0 +1,17 @@
+{
+  "name": "WiLex - Gestion Juridique",
+  "short_name": "WiLex",
+  "description": "SaaS de gestion de dossiers juridiques avec capture vocale.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f5f2ed",
+  "theme_color": "#1a1a2e",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/3437/3437364.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

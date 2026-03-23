@@ -1,0 +1,89 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "A user of the platform (Lawyer or Client)",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Firebase Auth UID" },
+        "email": { "type": "string", "format": "email" },
+        "displayName": { "type": "string" },
+        "role": { "type": "string", "enum": ["lawyer", "client"] },
+        "lawFirmId": { "type": "string", "description": "ID of the law firm if applicable" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role"]
+    },
+    "Case": {
+      "title": "Case",
+      "description": "A legal case/file",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "reference": { "type": "string", "description": "Case reference number" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "clientId": { "type": "string", "description": "ID of the client user" },
+        "lawyerId": { "type": "string", "description": "ID of the lawyer user" },
+        "status": { "type": "string", "enum": ["open", "closed", "pending"] },
+        "type": { "type": "string", "description": "e.g., Civil, Penal, Commercial" },
+        "jurisdiction": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reference", "title", "clientId", "lawyerId", "status"]
+    },
+    "Event": {
+      "title": "Event",
+      "description": "An event or diligence in a case",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "caseId": { "type": "string" },
+        "type": { "type": "string", "enum": ["audience", "acte", "depot", "correspondance", "reunion", "autre"] },
+        "date": { "type": "string", "format": "date-time" },
+        "rawTranscription": { "type": "string", "description": "Raw text from voice capture" },
+        "reportTechnical": { "type": "string", "description": "Technical report for the firm" },
+        "reportClient": { "type": "string", "description": "Simplified report for the client" },
+        "createdBy": { "type": "string", "description": "UID of the user who created the event" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["caseId", "type", "date", "reportTechnical", "reportClient"]
+    },
+    "Hearing": {
+      "title": "Hearing",
+      "description": "An agenda event (hearing, meeting, deadline)",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "caseId": { "type": "string" },
+        "caseTitle": { "type": "string" },
+        "title": { "type": "string" },
+        "date": { "type": "string", "format": "date-time" },
+        "location": { "type": "string" },
+        "lawyerId": { "type": "string" },
+        "type": { "type": "string", "enum": ["audience", "reunion", "deadline"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["caseId", "title", "date", "lawyerId", "type"]
+    }
+  },
+  "firestore": {
+    "users/{userId}": {
+      "schema": "User",
+      "description": "User profiles"
+    },
+    "cases/{caseId}": {
+      "schema": "Case",
+      "description": "Legal cases"
+    },
+    "cases/{caseId}/events/{eventId}": {
+      "schema": "Event",
+      "description": "Events within a case"
+    },
+    "hearings/{hearingId}": {
+      "schema": "Hearing",
+      "description": "Agenda events"
+    }
+  }
+}

@@ -1,0 +1,95 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: users
+    // Fields: uid, email, displayName, role, lawFirmId, specialty, barId, createdAt
+    //
+    // Collection: cases
+    // Fields: id, reference, title, description, clientId, lawyerId, status, type, jurisdiction, createdAt, updatedAt
+    //
+    // Collection: cases/{caseId}/events
+    // Fields: id, caseId, type, date, rawTranscription, reportTechnical, reportClient, createdBy, createdAt
+    //
+    // ===============================================================
+
+    // Helper Functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() &&
+        (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' ||
+         request.auth.token.email == "alhousseynound@gmail.com");
+    }
+
+    function isLawyer() {
+      return isAuthenticated() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'lawyer';
+    }
+
+    function isClient() {
+      return isAuthenticated() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'client';
+    }
+
+    function isCaseLawyer(caseData) {
+      return isAuthenticated() && request.auth.uid == caseData.lawyerId;
+    }
+
+    function isCaseClient(caseData) {
+      return isAuthenticated() && request.auth.uid == caseData.clientId;
+    }
+
+    // User Rules
+    match /users/{userId} {
+      allow read: if isAuthenticated() && (request.auth.uid == userId || isAdmin() || isLawyer());
+      allow create: if isAuthenticated() && request.auth.uid == userId;
+      allow update: if isAuthenticated() && (request.auth.uid == userId || isAdmin());
+    }
+
+    // Case Rules
+    match /cases/{caseId} {
+      allow read: if isAuthenticated() && (isCaseLawyer(resource.data) || isCaseClient(resource.data) || isAdmin());
+      allow create: if isAdmin() || isLawyer();
+      allow update: if isAuthenticated() && (isCaseLawyer(resource.data) || isAdmin());
+      allow delete: if isAdmin();
+
+      // Event Rules
+      match /events/{eventId} {
+        allow read: if isAuthenticated() && (
+          isCaseLawyer(get(/databases/$(database)/documents/cases/$(caseId)).data) || 
+          isCaseClient(get(/databases/$(database)/documents/cases/$(caseId)).data) || 
+          isAdmin()
+        );
+        allow create: if isAuthenticated() && (
+          isCaseLawyer(get(/databases/$(database)/documents/cases/$(caseId)).data) || 
+          isAdmin()
+        );
+        allow update: if isAuthenticated() && (
+          isCaseLawyer(get(/databases/$(database)/documents/cases/$(caseId)).data) || 
+          isAdmin()
+        );
+        allow delete: if isAdmin();
+      }
+    }
+
+    // Hearing Rules
+    match /hearings/{hearingId} {
+      allow read: if isAuthenticated() && (request.auth.uid == resource.data.lawyerId || isAdmin());
+      allow create: if isAuthenticated() && (isLawyer() || isAdmin());
+      allow update: if isAuthenticated() && (request.auth.uid == resource.data.lawyerId || isAdmin());
+      allow delete: if isAuthenticated() && (request.auth.uid == resource.data.lawyerId || isAdmin());
+    }
+
+    // Collection Group Rules for Events
+    match /{path=**}/events/{eventId} {
+      allow read: if isAuthenticated() && (
+        request.auth.uid == resource.data.createdBy ||
+        isAdmin()
+      );
+    }
+  }
+}
